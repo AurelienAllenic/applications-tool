@@ -1,6 +1,6 @@
 import { useEffect, useState, FormEvent, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Briefcase } from 'lucide-react'
+import { Briefcase, Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { ModeContext, GUEST_KEY } from '../lib/mode'
 
@@ -62,6 +62,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 function LoginScreen({ onGuest }: { onGuest: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -100,15 +101,26 @@ function LoginScreen({ onGuest }: { onGuest: () => void }) {
           onChange={e => setEmail(e.target.value)}
           className={input}
         />
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          placeholder="Mot de passe"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          className={input}
-        />
+        <div className="relative">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            required
+            autoComplete="current-password"
+            placeholder="Mot de passe"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            className={`${input} pr-10`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(v => !v)}
+            className="absolute inset-y-0 right-0 px-3 flex items-center text-[#7d8590] hover:text-[#e6edf3] transition-colors"
+            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            title={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
         <button
           type="submit"
