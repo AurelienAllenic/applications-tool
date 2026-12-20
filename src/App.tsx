@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
 import { Plus, Download, Upload, Briefcase, X, Trash2, LogOut } from 'lucide-react'
-import { supabase } from './lib/supabase'
+import { useMode } from './lib/mode'
 import { useApplications } from './hooks/useApplications'
 import { StatsDashboard } from './components/StatsDashboard'
 import { ApplicationTable } from './components/ApplicationTable'
@@ -19,6 +19,7 @@ function salarySortValue(raw: string): number {
 
 export default function App() {
   const { toasts, removeToast, toast } = useToast()
+  const { mode, leave } = useMode()
 
   const {
     applications,
@@ -156,7 +157,7 @@ export default function App() {
                 JobTracker
               </h1>
               <p className="text-[10px] text-[#7d8590] leading-none mt-0.5 hidden sm:block">
-                Suivi de candidatures
+                {mode === 'cloud' ? 'Suivi de candidatures · synchronisé' : 'Suivi de candidatures · sans compte (ce navigateur)'}
               </p>
             </div>
           </div>
@@ -206,11 +207,12 @@ export default function App() {
             </button>
             {/* Déconnexion */}
             <button
-              onClick={() => supabase.auth.signOut()}
+              onClick={leave}
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium text-[#7d8590] hover:text-[#e6edf3] hover:bg-white/5 border border-[#30363d] transition-colors"
-              title="Se déconnecter"
+              title={mode === 'cloud' ? 'Se déconnecter' : 'Quitter le mode sans compte'}
             >
               <LogOut size={14} />
+              {mode === 'local' && <span className="hidden sm:inline text-xs">Se connecter</span>}
             </button>
             {/* Add button — hidden on mobile (FAB used instead) */}
             <button
