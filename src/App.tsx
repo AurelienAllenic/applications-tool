@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
-import { Plus, Download, Upload, Briefcase, X, Trash2 } from 'lucide-react'
+import { Plus, Download, Upload, Briefcase, X, Trash2, LogOut } from 'lucide-react'
+import { supabase } from './lib/supabase'
 import { useApplications } from './hooks/useApplications'
 import { StatsDashboard } from './components/StatsDashboard'
 import { ApplicationTable } from './components/ApplicationTable'
@@ -17,6 +18,8 @@ function salarySortValue(raw: string): number {
 }
 
 export default function App() {
+  const { toasts, removeToast, toast } = useToast()
+
   const {
     applications,
     addApplication,
@@ -26,9 +29,7 @@ export default function App() {
     clearAll,
     exportData,
     importData,
-  } = useApplications()
-
-  const { toasts, removeToast, toast } = useToast()
+  } = useApplications(message => toast.error('Erreur base de données', message))
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState<Application | null>(null)
@@ -202,6 +203,14 @@ export default function App() {
             >
               <Download size={14} />
               <span className="hidden sm:inline text-xs">Exporter</span>
+            </button>
+            {/* Déconnexion */}
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium text-[#7d8590] hover:text-[#e6edf3] hover:bg-white/5 border border-[#30363d] transition-colors"
+              title="Se déconnecter"
+            >
+              <LogOut size={14} />
             </button>
             {/* Add button — hidden on mobile (FAB used instead) */}
             <button
